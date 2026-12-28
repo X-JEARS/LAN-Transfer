@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>局域网互传 · LAN Transfer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6df6'/%3E%3Cpath d='M9 12h11l-3.5-3.5M23 20H12l3.5 3.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <path d="M8 12h12l-4-4m8 12H12l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>局域网互传</h1>
+        <p>同一 Wi-Fi 下，拖拽即传</p>
+      </div>
+    </div>
+
+    <div class="address-card">
+      <div class="address-head"><span class="pulse"></span>本机访问地址</div>
+      <div class="address-main">
+        <code id="addrPrimary">正在获取…</code>
+        <button class="btn tiny" id="copyBtn" type="button">复制</button>
+      </div>
+      <div class="address-more" id="addrMore"></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>在线设备</h2>
+        <span class="pill" id="deviceCount">0 台</span>
+      </div>
+      <p class="hint">选择接收方后，把文件拖到下方白框即可发起传输。</p>
+      <div class="device-list" id="deviceList"></div>
+      <div class="empty" id="deviceEmpty">
+        <div class="empty-icon">📡</div>
+        <p>等待其他设备接入</p>
+        <span>在另一台电脑的浏览器里打开上面的地址</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>传输记录</h2>
+        <button class="btn tiny ghost" id="clearBtn" type="button">清理已完成</button>
+      </div>
+      <div class="transfer-list" id="transferList"></div>
+      <div class="empty" id="transferEmpty">
+        <div class="empty-icon">🗂</div>
+        <p>还没有传输记录</p>
+        <span>拖入文件后即可开始</span>
+      </div>
+    </section>
+  </main>
+
+  <section class="drop-wrap">
+    <div class="dropzone" id="dropzone">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="dz-main">
+        <strong>把文件拖进这个白框</strong>
+        <span>或 <button class="link-btn" id="pickBtn" type="button">点击选择文件</button> · 可一次拖入多个文件</span>
+      </div>
+      <div class="dz-target" id="dzTarget">
+        <span class="dz-label">目标设备</span>
+        <span class="dz-value" id="dzTargetName">尚未选择</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    两台设备需处于同一局域网，并允许防火墙放行本端口 <span id="footPort">8080</span>。
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-icon">📥</div>
+    <h3 id="modalTitle">收到一个文件传输请求</h3>
+    <p class="modal-sub" id="modalSub"></p>
+    <div class="modal-file">
+      <div class="mf-icon" id="modalIcon">📄</div>
+      <div class="mf-info">
+        <strong id="modalFileName">—</strong>
+        <span id="modalFileSize">—</span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="rejectBtn" type="button">拒绝</button>
+      <button class="btn primary" id="acceptBtn" type="button">接受并接收</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<input type="file" id="fileInput" multiple hidden />
+
+<script src="/app.js"></script>
+</body>
+</html>
